@@ -302,7 +302,7 @@ async def show_vedtakk():
         return
     all_prosjekts = await api_get_projects(email=None, assessed=True)
     menu = get_menu_items_for_user(user=user, super_user=super_user, STEPS_DICT=STEPS_DICT)
-    layout(title='Tiltak vedtakkelse', menu_items=menu, active_route="vedtak"),
+    layout(title='Tiltak vedtakelse', menu_items=menu, active_route="vedtak"),
     show_vedtak_overview(all_prosjekts)
 
 @data_page("/vedtak/{prosjekt_id}")
