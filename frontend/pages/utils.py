@@ -103,7 +103,6 @@ def get_menu_items_for_user(user: dict, super_user: list, STEPS_DICT: dict) -> d
 
     # hide the admin pages for non-super users
     if email not in super_user:
-        menu.pop("vedtak", None)
         menu.pop("historikk", None)
 
     return menu
