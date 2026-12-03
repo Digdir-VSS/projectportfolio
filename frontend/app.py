@@ -7,11 +7,10 @@ import os
 from dotenv import load_dotenv
 from msal import ConfidentialClientApplication
 
-from frontend.utils.backend_client import api_get_admins, api_get_projects, api_get_project, api_create_new_project, api_get_overview, api_get_rapporterings_data, api_get_vurderings_data, api_get_vedtak_data, api_get_prosjekt_list, api_get_prosjekt_historikk
+from frontend.utils.backend_client import api_get_admins, api_get_projects, api_get_project, api_create_new_project, api_get_overview, api_get_rapporterings_data, api_get_vurderings_data, api_get_prosjekt_list, api_get_prosjekt_historikk
 from frontend.utils.authentorize import validate_access
 from frontend.pages.login_page import register_login_pages
 from frontend.pages.overview import overview_page
-from frontend.pages.vedtak import show_vedtak_overview, show_vedtak
 from frontend.pages.historikk import historikk_page
 from frontend.pages.single_project import project_detail as digdir_overordnet_info_page
 from frontend.pages.single_project import show_projects
@@ -247,14 +246,13 @@ async def vurderingen(prosjekt_id):
     layout(title='Vurdering av tiltak',menu_items=menu, active_route="vurdering")
     email = user["preferred_username"]
     vurdering = await api_get_vurderings_data(prosjekt_id=prosjekt_id)
-    prosjekt_data = await api_get_project(prosjekt_id=prosjekt_id)
     rapportering = await api_get_rapporterings_data(email=email, prosjekt_id=prosjekt_id)
     rapportert_risiko = rapportering.delivery_risk.risiko_rapportert if rapportering.delivery_risk else None
     prosjekter = await api_get_prosjekt_list()
     if not email:
         ui.notify('No email claim found in login!')
         return
-    show_vurdering(prosjekt_id=prosjekt_id, email=email, vurdering=vurdering, project_data=prosjekt_data,
+    show_vurdering(prosjekt_id=prosjekt_id, email=email, vurdering=vurdering,
                    rapportert_risiko=rapportert_risiko, prosjekter=prosjekter)
 
 @data_page("/historikk")
@@ -290,39 +288,6 @@ async def prosjekt_historikk(prosjekt_id: str, dato: date):
     ui.label(f"Slik så prosjektet ut ved slutten av {dato:%d.%m.%Y}. Denne siden kan ikke endres.").classes('text-sm italic')
     digdir_overordnet_info_page(prosjekt_id=prosjekt_id, email=email, project=project, brukere_list=bruker_list, access_allowance=False)
 
-@data_page("/vedtak")
-async def show_vedtakk():
-    user = require_login()
-    if not user:
-        return 
-    email = user["preferred_username"]
-    if email not in super_user:
-        ui.notify("Du har ikke tilgang til denne siden", type="negative")
-        ui.navigate.to("/home")
-        return
-    all_prosjekts = await api_get_projects(email=None, assessed=True)
-    menu = get_menu_items_for_user(user=user, super_user=super_user, STEPS_DICT=STEPS_DICT)
-    layout(title='Tiltak vedtakelse', menu_items=menu, active_route="vedtak"),
-    show_vedtak_overview(all_prosjekts)
-
-@data_page("/vedtak/{prosjekt_id}")
-async def vedtak(prosjekt_id):
-    user = require_login()
-    if not user:
-        return 
-    email = user["preferred_username"]
-    if email not in super_user:
-        ui.notify("Du har ikke tilgang til denne siden", type="negative")
-        ui.navigate.to("/home")
-        return
-    menu = get_menu_items_for_user(user=user, super_user=super_user, STEPS_DICT=STEPS_DICT)
-    layout(title='Vurdering av tiltak',menu_items=menu, active_route="vurdering")
-    vurdering = await api_get_vurderings_data(prosjekt_id=prosjekt_id)
-    vedtak_data = await api_get_vedtak_data(prosjekt_id=prosjekt_id)
-    if not email:
-        ui.notify('No email claim found in login!')
-        return
-    show_vedtak(prosjekt_id=prosjekt_id, vedtak_data=vedtak_data, vurdering=vurdering, email=email)
 
 if __name__ in {"__main__", "__mp_main__"}:
     

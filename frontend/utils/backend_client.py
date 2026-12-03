@@ -2,7 +2,7 @@ import httpx
 import os 
 from dotenv import load_dotenv
 
-from models.ui_models import HistorikkData, ProjectData, RapporteringData, VurderingData, ProsjektListUI, VedtakData
+from models.ui_models import HistorikkData, ProjectData, RapporteringData, VurderingData, ProsjektListUI
 from models.ui_models import OverviewUI, OpenOverviewUI
 
 load_dotenv()
@@ -33,7 +33,6 @@ async def api_get_projects(email: str | None, assessed: bool = False):
         r.raise_for_status()
         return r.json()
 
-
 async def api_get_project(prosjekt_id: str):
     headers = {"x-api-key": API_KEY}
     async with httpx.AsyncClient(timeout=BACKEND_TIMEOUT) as client:
@@ -41,7 +40,6 @@ async def api_get_project(prosjekt_id: str):
         r.raise_for_status()
         data = r.json()
         return ProjectData(**data)
-
 
 async def api_update_project(project: ProjectData, prosjekt_id: str, email: str):
     headers = {"x-api-key": API_KEY}
@@ -179,23 +177,4 @@ async def api_delete_prosjekt(prosjekt_id: str, email: str):
         )
         return r.json()
 
-async def api_get_vedtak_data(prosjekt_id: str):
-    headers = {"x-api-key": API_KEY}
-    async with httpx.AsyncClient(timeout=BACKEND_TIMEOUT) as client:
-        r = await client.get(f"{BACKEND_BASE_URL}/vedtak/{prosjekt_id}", headers=headers)
-        r.raise_for_status()
-        data = r.json()
-        return VedtakData(**data)
-    
-async def api_update_vedtak(vedtak: VedtakData, prosjekt_id: str, email: str):
-    headers = {"x-api-key": API_KEY}
-    params = {"prosjekt_id": prosjekt_id, "e_mail": email}
-    payload = vedtak.model_dump(mode="json")
-    async with httpx.AsyncClient(timeout=BACKEND_TIMEOUT) as client:
-        r = await client.post(
-            f"{BACKEND_BASE_URL}/update_vedtak",
-            params=params,
-            json=payload,
-            headers=headers,
-        )
-        return r.json()
+

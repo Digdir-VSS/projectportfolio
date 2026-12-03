@@ -28,10 +28,6 @@ STEPS_DICT = {
         "label": "Rapportering av status",
         "icon": "assignment",
     },
-    "vedtak": {
-        "label": "Tiltak vedtakelse",
-        "icon": "gavel",
-    },
     "historikk": {
         "label": "Historikk",
         "icon": "history",
