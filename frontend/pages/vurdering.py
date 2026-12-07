@@ -1,13 +1,11 @@
 from nicegui import ui
 import asyncio
 
-from models.ui_models import VurderingData
+from models.ui_models import VurderingData, ProsjektListUI
 from models.validators import to_json, to_list, sort_selected_values
-from frontend.utils.backend_client import api_update_vurdering, api_get_prosjekt_list
+from frontend.utils.backend_client import api_update_vurdering
 
-from frontend.static_variables import FREMDRIFT_STATUS, RISIKO_CATEGORIES, MSCW, DIGITALISERINGS_STRATEGI, FASE
-
-grouppe = ["eID","KI", "Tjenesteutvikling", "Intern styring", "Økonomi", "Kunnskap og innsikt"]
+from frontend.static_variables import FREMDRIFT_STATUS, RISIKO_CATEGORIES, MSCW, DIGITALISERINGS_STRATEGI, FASE, BESLUTNINGSSTATUS, GRUPPE
 
 prosjekt_nummer_list = []
 def show_status_vurdering_overview(prosjekter):
@@ -78,13 +76,21 @@ def show_status_vurdering_overview(prosjekter):
         )
    
 
-  
-def show_vurdering(prosjekt_id: str, email: str, vurdering: VurderingData, prosjekter=None):
-    prosjekt_dict = {
-    p.prosjekt:f"{p.prosjekt} – {p.prosjekt_beskrivelse}"
-    for p in prosjekter
-}
-    # prosjekt_list = list(prosjekt_dict.keys())
+def show_vurdering(
+    prosjekt_id: str,
+    email: str,
+    vurdering: VurderingData,
+    rapportert_risiko: str | None = None,  # latest risk from status reporting, shown read-only
+    prosjekter: list[ProsjektListUI] | None = None,  # projects in the accounting system
+):
+    # Options for the selects; keep a stored value even if it is no longer in the list
+    prosjekt_options = {p.prosjekt: f"{p.prosjekt} – {p.prosjekt_beskrivelse}" for p in prosjekter or []}
+    if vurdering.finansiering.prosjekt_nummer and vurdering.finansiering.prosjekt_nummer not in prosjekt_options:
+        prosjekt_options[vurdering.finansiering.prosjekt_nummer] = vurdering.finansiering.prosjekt_nummer
+    gruppe_options = list(GRUPPE)
+    if vurdering.vurdering.gruppe and vurdering.vurdering.gruppe not in gruppe_options:
+        gruppe_options.append(vurdering.vurdering.gruppe)
+
     ui.markdown(
         f"## *Vurdering på:* **{vurdering.portfolioproject.navn}**"
     ).classes('text-xl font-bold mb-4')
@@ -121,13 +127,20 @@ def show_vurdering(prosjekt_id: str, email: str, vurdering: VurderingData, prosj
 
         with ui.element("div").classes('col-span-1'):
             ui.label("Risiko").classes('font-bold')
+            # Saved on Vurdering: Risikovurdering.vurdering holds the project's own risk description
             ui.select(
-                RISIKO_CATEGORIES
+                RISIKO_CATEGORIES, clearable=True
             ).classes(
                 'w-full bg-white rounded-lg'
             ).bind_value(
-                vurdering.risiko, "vurdering"
+                vurdering.vurdering, "vurdert_risiko"
             )
+
+        with ui.element("div").classes('col-span-2 col-start-4'):
+            ui.label("Risiko fra rapportering").classes('font-bold text-gray-600')
+            ui.input(value=rapportert_risiko or "—").classes(
+                'w-full bg-gray-100 text-gray-600 rounded-lg'
+            ).props("readonly")
 
         ui.label("3. Tilknytning til strategier").classes(
             'col-span-5 text-lg font-bold underline mt-4'
@@ -211,22 +224,39 @@ def show_vurdering(prosjekt_id: str, email: str, vurdering: VurderingData, prosj
             'col-span-5 text-lg font-bold underline mt-4'
         )
 
-        with ui.element("div").classes('col-span-5'):
+        with ui.element("div").classes('col-span-2'):
             ui.label("Vurdering").classes('font-bold')
             ui.select(MSCW).classes(
                 "w-full bg-white rounded-lg"
             ).bind_value(
                 vurdering.vurdering, "mscw"
             )
+
+        with ui.element("div").classes('col-span-2'):
+            ui.label("Beslutningsstatus").classes('font-bold')
+            ui.select(BESLUTNINGSSTATUS, clearable=True).classes(
+                "w-full bg-white rounded-lg"
+            ).bind_value(
+                vurdering.vurdering, "beslutningsstatus"
+            )
+
+        with ui.element("div").classes('col-span-5'):
+            ui.label("Begrunnelse for anbefaling").classes('font-bold')
+            ui.textarea().classes(
+                "w-full bg-white rounded-lg"
+            ).bind_value(
+                vurdering.vurdering, "begrunnelse"
+            )
+
         ui.label("6. Finansiering").classes(
             'col-span-5 text-lg font-bold underline mt-4')
         with ui.element("div").classes('col-span-2'):
             ui.label("Gruppe").classes('text-lg font-bold')
-            ui.select(options=grouppe, with_input=True, new_value_mode=not None, clearable=True).classes('w-full bg-white rounded-lg').bind_value(vurdering.vurdering, "gruppe")
+            ui.select(options=gruppe_options, clearable=True).classes('w-full bg-white rounded-lg').bind_value(vurdering.vurdering, "gruppe")
 
         with ui.element("div").classes('col-span-5'):
-            ui.label("Prosjekt nummer i økønomisystemet").classes('font-bold')
-            ui.select(options=prosjekt_dict, with_input=True, new_value_mode=not None, clearable=True).classes('w-full bg-white rounded-lg').bind_value(
+            ui.label("Prosjekt nummer i økonomisystemet").classes('font-bold')
+            ui.select(options=prosjekt_options, with_input=True, clearable=True).classes('w-full bg-white rounded-lg').bind_value(
                 vurdering.finansiering, "prosjekt_nummer"
             )
 

@@ -16,7 +16,7 @@ class PortfolioProject(SQLModel, table=True):
     __table_args__ = {"schema": schema_name}
     prosjekt_sk_id: uuid.UUID = Field(
             default_factory=uuid.uuid4,
-            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True, default=uuid.uuid4),
+            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
         )
     prosjekt_id: uuid.UUID
     navn: str | None = None
@@ -36,7 +36,7 @@ class DigitaliseringStrategi(SQLModel, table=True):
 
     digitalisering_strategi_id: uuid.UUID = Field(
             default_factory=uuid.uuid4,
-            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True, default=uuid.uuid4),
+            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
         )
     sammenheng_digital_strategi: str | None = None
     digital_strategi_kommentar: str | None = None
@@ -47,29 +47,20 @@ class DigitaliseringStrategi(SQLModel, table=True):
         foreign_key=f"{schema_name}.PortfolioProject.prosjekt_id",  # 👈 link to users
     )
 
-
 class Finansiering(SQLModel, table=True):
     __tablename__ = "Finansering"
     __table_args__ = {"schema": schema_name}
 
     finansering_id: uuid.UUID = Field(
             default_factory=uuid.uuid4,
-            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True, default=uuid.uuid4),
-        )
-    
-    potensiell_finansering: int | None = None
-    mnd_verk: int | None = None
-    vedtatt_tildeling: int | None = None
-    prognose_innmeldt: int | None = None
-    prognose_tildelt: int | None = None
-    tentatitv_forpliktelse: int | None = None
-    estimert_budsjettbehov: int | None = None
-    usikkerhet_estimat: str | None = None
-    risiko_av_estimat_tall: int | None = None
+            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
+        )    
+    tildelte_midler: float | None = None
+    tildelte_midler_dekker: str | None = None
+    prosjekt_nummer: str | None = None
     sist_endret: datetime | None = None
     endret_av: str | None = None
-    er_gjeldende: bool = False
-    prosjekt_nummer: str | None = None
+    er_gjeldende: bool = True
     prosjekt_id : uuid.UUID = Field(
         foreign_key=f"{schema_name}.PortfolioProject.prosjekt_id",  # 👈 link to users
     )
@@ -81,7 +72,7 @@ class Fremskritt(SQLModel, table=True):
 
     fremskritt_id: uuid.UUID = Field(
             default_factory=uuid.uuid4,
-            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True, default=uuid.uuid4),
+            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
         )
     fremskritt: str | None = None
     fase: str | None = None
@@ -100,7 +91,7 @@ class Malbilde(SQLModel, table=True):
 
     malbilde_id: uuid.UUID = Field(
             default_factory=uuid.uuid4,
-            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True, default=uuid.uuid4),
+            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
         )
     malbilde_1_beskrivelse: str | None = None
     malbilde_1_vurdering: str | None = None
@@ -123,7 +114,7 @@ class Problemstilling(SQLModel, table=True):
 
     problem_stilling_id: uuid.UUID = Field(
             default_factory=uuid.uuid4,
-            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True, default=uuid.uuid4),
+            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
         )
     problem: str | None = None
     sist_endret: datetime | None = None
@@ -139,7 +130,7 @@ class Resursbehov(SQLModel, table=True):
 
     ressursbehov_id: uuid.UUID = Field(
             default_factory=uuid.uuid4,
-            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True, default=uuid.uuid4),
+            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
         )
     estimert_budsjet_forklaring: str | None = None
     estimert_budsjet_behov: int | None = None
@@ -163,7 +154,7 @@ class Ressursbruk(SQLModel, table=True):
 
     ressursbruk_id: uuid.UUID = Field(
             default_factory=uuid.uuid4,
-            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True, default=uuid.uuid4),
+            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
         )
     year: int | None = None
     predicted_resources: int | None = None
@@ -181,7 +172,7 @@ class Risikovurdering(SQLModel, table=True):
 
     risiko_vurdering_id: uuid.UUID = Field(
             default_factory=uuid.uuid4,
-            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True, default=uuid.uuid4),
+            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
         )
     vurdering: str | None = None
     sist_endret: datetime | None = None
@@ -197,7 +188,7 @@ class Samarabeid(SQLModel, table=True):
 
     samarbeid_id: uuid.UUID = Field(
             default_factory=uuid.uuid4,
-            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True, default=uuid.uuid4),
+            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
         )
     samarbeid_intern: str | None = None
     samarbeid_eksternt: str | None = None
@@ -215,7 +206,7 @@ class Tiltak(SQLModel, table=True):
 
     tiltak_id: uuid.UUID = Field(
             default_factory=uuid.uuid4,
-            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True, default=uuid.uuid4),
+            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
         )
     tiltak_beskrivelse: str | None = None
     sist_endret: datetime | None = None
@@ -231,7 +222,7 @@ class UnderstøtteTildelingsbrev(SQLModel, table=True):
 
     strategisk_forankring_id: uuid.UUID = Field(
             default_factory=uuid.uuid4,
-            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True, default=uuid.uuid4),
+            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
         )
     mål_1_beskrivelse: str | None = None
     mål_2_beskrivelse: str | None = None
@@ -252,7 +243,7 @@ class Vurdering(SQLModel, table=True):
 
     vurdering_id: uuid.UUID = Field(
         default_factory=uuid.uuid4,
-        sa_column=Column(UNIQUEIDENTIFIER, primary_key=True, default=uuid.uuid4),
+        sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
     )
     gruppe: str | None = None
     pulje: int | None = None
@@ -260,6 +251,9 @@ class Vurdering(SQLModel, table=True):
     endret_av: str | None = None
     er_gjeldende: bool = False
     mscw: str | None = None
+    beslutningsstatus: str | None = None
+    vurdert_risiko: str | None = None
+    begrunnelse: str | None = None
     prosjekt_id : uuid.UUID = Field(
         foreign_key=f"{schema_name}.PortfolioProject.prosjekt_id",  
     )
@@ -269,16 +263,18 @@ class Overview(SQLModel, table=True):
     __table_args__ = {"schema": schema_name}
     prosjekt_id: uuid.UUID = Field(
             default_factory=uuid.uuid4,
-            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True, default=uuid.uuid4),
+            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
         )
     navn: str | None = None
     avdeling: str | None = None
     fase: str | None = None
     planlagt_ferdig: datetime | None = None
     fremskritt_status: str | None = None
-    estimert_budsjet_behov: int | None = None
-    antall_mandsverk_intern: int | None = None
-    antall_mandsverk_ekstern: int | None = None
+    risikostatus: str | None = None
+    beslutningsstatus: str | None = None
+    estimert_budsjet_behov: float | None = None
+    antall_mandsverk_intern: float | None = None
+    antall_mandsverk_ekstern: float | None = None
     brukt_2025: float | None = None
     brukt_2026: float | None = None
     estimert_bruk_2026: int | None = None
@@ -290,7 +286,7 @@ class DeliveryRisk(SQLModel, table = True):
     __table_args__ = {"schema": schema_name}
     delivery_risk: uuid.UUID = Field(
             default_factory=uuid.uuid4,
-            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True, default=uuid.uuid4),
+            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
         )
     prosjekt_id: uuid.UUID = Field(
         foreign_key=f"{schema_name}.PortfolioProject.prosjekt_id",
@@ -307,7 +303,7 @@ class Avhengigheter(SQLModel, table = True):
     __table_args__ = {"schema": schema_name}
     avhengigheter_id: uuid.UUID = Field(
             default_factory=uuid.uuid4,
-            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True, default=uuid.uuid4),
+            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
         )
     prosjekt_id: uuid.UUID = Field(
         foreign_key=f"{schema_name}.PortfolioProject.prosjekt_id",
@@ -324,7 +320,7 @@ class SamfunnsEffekt(SQLModel, table = True):
 
     samfunnseffekt_id: uuid.UUID = Field(
             default_factory=uuid.uuid4,
-            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True, default=uuid.uuid4),
+            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
         )
     prosjekt_id : uuid.UUID | None = None
     effekt: str | None
@@ -337,7 +333,7 @@ class Rapportering(SQLModel, table = True):
     __table_args__ = {"schema": schema_name}
     rapporterings_id: uuid.UUID = Field(
             default_factory=uuid.uuid4,
-            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True, default=uuid.uuid4),
+            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
         )
     prosjekt_id: uuid.UUID = Field(
         foreign_key=f"{schema_name}.PortfolioProject.prosjekt_id",
@@ -382,7 +378,7 @@ class OpenOverview(SQLModel, table = True):
     __table_args__ = {"schema": schema_name}
     prosjekt_id: uuid.UUID = Field(
             default_factory=uuid.uuid4,
-            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True, default=uuid.uuid4),
+            sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
         )
     navn: str | None = None
     avdeling: str | None = None
@@ -392,3 +388,42 @@ class OpenOverview(SQLModel, table = True):
     planlagt_ferdig: datetime | None = None
     fremskritt_status: str | None = None
     problem: str | None = None
+
+class Vedtak(SQLModel, table=True):
+    __tablename__ = "Vedtak"
+    __table_args__ = {"schema": schema_name}
+
+    vedtak_id: uuid.UUID = Field(
+        default_factory=uuid.uuid4,
+        sa_column=Column(UNIQUEIDENTIFIER, primary_key=True),
+    )
+    vedtak_dato: datetime | None = None
+    vedtak_beskrivelse: str | None = None
+    fremskritt_id: uuid.UUID | None = None
+    samarabeid_id: uuid.UUID | None = None
+    portfolioproject_id: uuid.UUID | None = None
+    tiltak_id: uuid.UUID | None = None
+    risikovurdering_id: uuid.UUID | None = None
+    malbilde_id: uuid.UUID | None = None
+    resursbehov_id: uuid.UUID | None = None
+    digitaliseringstrategi_id: uuid.UUID | None = None
+    ressursbruk_id: uuid.UUID | None = None
+    vurdering_id: uuid.UUID | None = None
+    finansiering_id: uuid.UUID | None = None
+    samfunnseffekt_id: uuid.UUID | None = None
+    risiko_id: uuid.UUID | None = None
+    rapportering_id: uuid.UUID | None = None
+    delivery_risk_id: uuid.UUID | None = None
+    avhengigheter_id: uuid.UUID | None = None
+    sist_endret: datetime | None = None
+    endret_av: str | None = None
+    er_gjeldende: bool = False
+    prosjekt_id: uuid.UUID = Field(
+        foreign_key=f"{schema_name}.PortfolioProject.prosjekt_id",
+    )
+
+class Admin(SQLModel, table=True):
+    __tablename__ = "Admin"
+    __table_args__ = {"schema": schema_name}
+    navn: str = Field(primary_key=True)
+    epost: str
